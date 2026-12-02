@@ -1,0 +1,9 @@
+<div class="subencabezado">
+  <h3>{{ pedido.mesa }} <small>{{ pedido.codigo }}</small></h3>
+  <span class="etiqueta estado-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span>
+</div>
+<ul class="detalle">
+  {% for linea in pedido.detalles.all %}<li>{{ linea.cantidad }} × {{ linea.nombre }}</li>{% endfor %}
+</ul>
+{% if pedido.observaciones %}<p class="observacion">{{ pedido.observaciones }}</p>{% endif %}
+<small>{{ pedido.fecha|date:"d/m H:i" }} · {{ pedido.creado_por.username }}</small>

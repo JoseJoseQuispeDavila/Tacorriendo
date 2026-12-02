@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static carta l10n %}
+{% block title %}Carta · Tacorriendo{% endblock %}
+{% block clase %}carta{% endblock %}
+{% block cuerpo %}
+<section class="hero-taco">
+  <div class="hero-copy">
+    <p class="kicker">{% if mesa %}{{ mesa }} · {% endif %}Taquería Tacorriendo</p>
+    <h1>La carta</h1>
+    <p class="intro">Elige tus tacos, suma una bebida y arma tu pedido para el mozo.</p>
+    <a class="menu-link" href="#platos">Explorar la carta <span aria-hidden="true">↓</span></a>
+  </div>
+  <img class="hero-foto" src="{% static 'operacion/pastor.jpg' %}" alt="Tacos al pastor con piña y cebolla sobre tortillas de maíz">
+</section>
+<section id="platos" class="catalogo">
+  <div class="titulo-carta"><h2>¿Qué se te antoja?</h2><button id="ver-bolsa" type="button">Mi selección <b id="cuenta">0</b></button></div>
+  <div class="filtros" aria-label="Categorías">
+    <button aria-pressed="true" data-filtro="">Todo</button>
+    {% regroup platos by categoria as categorias %}
+    {% for cat in categorias %}<button aria-pressed="false" data-filtro="{{ cat.grouper }}">{{ cat.grouper }}</button>{% endfor %}
+  </div>
+  <div class="aparador">
+    {% for plato in platos %}
+      <article class="producto" data-id="{{ plato.pk }}" data-categoria="{{ plato.categoria }}" data-precio="{{ plato.precio|unlocalize }}">
+        {% with imagen=plato.nombre|foto %}{% if imagen %}<img class="producto-foto" src="{% get_static_prefix %}operacion/{{ imagen }}.jpg" alt="" loading="lazy">{% endif %}{% endwith %}
+        <div class="producto-texto"><small>{{ plato.categoria }}</small><h3>{{ plato.nombre }}</h3><p>{{ plato.descripcion }}</p>
+        <div class="compra"><strong>S/ {{ plato.precio|floatformat:2 }}</strong>
+          {% if plato.disponible %}<button class="agregar" aria-label="Agregar {{ plato.nombre }}">+ Agregar</button>{% else %}<span class="etiqueta alerta">Agotado</span>{% endif %}
+        </div></div>
+      </article>
+    {% empty %}<p>La carta todavía no tiene platos publicados.</p>{% endfor %}
+  </div>
+</section>
+<dialog id="bolsa" aria-labelledby="titulo-bolsa" data-mesa="{{ mesa.pk|default:'' }}">
+  <div class="titulo-carta"><h2 id="titulo-bolsa">Mi selección</h2><button id="cerrar" aria-label="Cerrar">×</button></div>
+  <p>{% if mesa %}{{ mesa }} · {% endif %}Muestra esta selección al mozo para confirmar tu pedido.</p>
+  <div id="lineas"></div><div class="suma"><strong>Total</strong><output id="total">S/ 0.00</output></div>
+  <a class="boton" id="confirmar" href="{% url 'pedidos' %}">Continuar como mozo</a>
+</dialog>
+<p id="aviso" role="status" aria-live="polite"></p>
+<script defer src="{% static 'operacion/carta.js' %}"></script>
+{% endblock %}

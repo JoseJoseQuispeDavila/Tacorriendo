@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tacorriendo{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'operacion/estilos.css' %}">
+  <link rel="stylesheet" href="{% static 'operacion/marca.css' %}">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="barra">
+      <a href="{% url 'carta' %}" class="marca"><img src="{% static 'operacion/logo.png' %}" alt="">Tacorriendo</a>
+      <nav aria-label="Navegación principal">
+        {% if user.is_authenticated %}
+          {% if es_admin %}<a href="{% url 'panel' %}">Administración</a>{% endif %}
+          {% if es_mozo %}<a href="{% url 'pedidos' %}">Pedidos</a>{% endif %}
+          {% if es_cocina %}<a href="{% url 'cocina' %}">Cocina</a>{% endif %}
+          {% if es_inventario %}<a href="{% url 'inventario' %}">Inventario</a>{% endif %}
+          <form action="{% url 'salir' %}" method="post">{% csrf_token %}<button class="secundario">Salir</button></form>
+        {% else %}
+          <a class="acceso" href="{% url 'ingreso' %}">Acceso del personal</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="contenedor {% block clase %}{% endblock %}">
+    {% if messages %}
+      {% for message in messages %}<p class="mensaje {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% endif %}
+    {% block cuerpo %}{% endblock %}
+  </main>
+</body>
+</html>

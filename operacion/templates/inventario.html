@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Inventario · Tacorriendo{% endblock %}
+{% block cuerpo %}
+  <div class="encabezado"><div><h1>Inventario</h1><p>Revisa existencias, registra movimientos y consulta las mermas.</p></div></div>
+  <div class="operacion">
+    <section class="tarjeta formulario">
+      <h2>Registrar movimiento</h2>
+      <form method="post" class="campos">
+        {% csrf_token %}{{ formulario.as_p }}
+        <button>Guardar movimiento</button>
+      </form>
+    </section>
+    <section>
+      <h2>Existencias</h2>
+      <div class="existencias">
+        {% for insumo in insumos %}
+          <article class="tarjeta saldo">
+            <h3>{{ insumo.nombre }}</h3>
+            <strong>{{ insumo.stock }} <small>{{ insumo.unidad }}</small></strong>
+            <div>Mínimo {{ insumo.minimo }} {{ insumo.unidad }}</div>
+            {% if insumo.bajo %}<span class="etiqueta alerta">Reponer</span>{% endif %}
+          </article>
+        {% empty %}<p class="vacio">Todavía no hay insumos registrados.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+  <section class="bloque">
+    <h2>Movimientos</h2>
+    {% include 'filtro_fechas.html' %}
+    {% if mermas %}
+      <div class="tarjeta reporte"><h3>Mermas del período</h3>
+        <ul>{% for merma in mermas %}<li>{{ merma.insumo__nombre }} · {{ merma.total }} {{ merma.insumo__unidad }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <div class="tabla" tabindex="0" role="region" aria-label="Historial de movimientos">
+      <table>
+        <thead><tr><th scope="col">Insumo</th><th scope="col">Tipo</th><th scope="col">Variación</th><th scope="col">Saldo</th><th scope="col">Fecha y usuario</th><th scope="col">Motivo</th></tr></thead>
+        <tbody>
+          {% for movimiento in movimientos %}
+            <tr><th scope="row">{{ movimiento.insumo }}</th><td>{{ movimiento.get_tipo_display }}</td><td>{{ movimiento.cantidad }} {{ movimiento.insumo.unidad }}</td><td>{{ movimiento.saldo }}</td><td>{{ movimiento.fecha|date:"d/m H:i" }} · {{ movimiento.usuario.username }}</td><td>{% if movimiento.pedido %}{{ movimiento.pedido.codigo }}{% else %}{{ movimiento.motivo }}{% endif %}</td></tr>
+          {% empty %}<tr><td colspan="6">No hay movimientos para las fechas seleccionadas.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

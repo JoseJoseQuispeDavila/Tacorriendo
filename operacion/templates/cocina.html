@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Cocina · Tacorriendo{% endblock %}
+{% block cuerpo %}
+  <div class="encabezado">
+    <div><h1>Cocina</h1><p>Al iniciar la preparación, se descuentan los insumos de la receta.</p></div>
+    <a class="boton secundario" href="{% url 'cocina' %}">Actualizar comandas</a>
+  </div>
+  <div class="columnas">
+    {% for estado, pedidos in columnas %}
+      <section class="columna">
+        <h2>{{ estado.label }}</h2>
+        {% for pedido in pedidos %}
+          <article class="tarjeta comanda">
+            {% include 'pedido_detalle.html' %}
+            {% if pedido.estado == 'enviado' %}
+              <form method="post" action="{% url 'estado' pedido.pk 'preparacion' %}">{% csrf_token %}<button>Iniciar preparación</button></form>
+            {% elif pedido.estado == 'preparacion' %}
+              <form method="post" action="{% url 'estado' pedido.pk 'listo' %}">{% csrf_token %}<button>Marcar listo</button></form>
+            {% endif %}
+          </article>
+        {% empty %}<p class="vacio">Sin comandas.</p>{% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}

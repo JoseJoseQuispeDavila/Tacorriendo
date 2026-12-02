@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Acceso restringido · Tacorriendo{% endblock %}
+{% block cuerpo %}
+  <section class="tarjeta login"><h1>Acceso restringido</h1><p>Tu cuenta necesita el rol correspondiente para realizar esta acción.</p><a href="{% url 'carta' %}">Volver a la carta</a></section>
+{% endblock %}

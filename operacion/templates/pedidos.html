@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Pedidos · Tacorriendo{% endblock %}
+{% block cuerpo %}
+  <div class="encabezado"><div><h1>Pedidos</h1><p>Registra la comanda de una mesa y sigue su preparación.</p></div></div>
+  <div class="operacion">
+    <section class="tarjeta formulario">
+      <h2>Nuevo pedido</h2>
+      <form method="post" class="campos">
+        {% csrf_token %}
+        {{ formulario.token }}{{ formulario.token.errors }}{{ formulario.non_field_errors }}
+        <p>{{ formulario.mesa.label_tag }}{{ formulario.mesa }}{{ formulario.mesa.errors }}</p>
+        <fieldset>
+          <legend>Platos y cantidades</legend>
+          {% for plato, cantidad in filas %}
+            <div class="cantidad">
+              <div>{{ cantidad.label_tag }}<span>S/ {{ plato.precio|floatformat:2 }}</span></div>
+              <div>{{ cantidad }}{{ cantidad.errors }}</div>
+            </div>
+          {% empty %}<p class="vacio">Por el momento no hay platos disponibles.</p>{% endfor %}
+        </fieldset>
+        <p>{{ formulario.observaciones.label_tag }}{{ formulario.observaciones }}{{ formulario.observaciones.errors }}</p>
+        <button {% if not filas %}disabled{% endif %}>Enviar a cocina</button>
+      </form>
+    </section>
+    <section>
+      <div class="subencabezado"><h2>Historial de pedidos</h2><a href="{% url 'pedidos' %}">Actualizar</a></div>
+      {% include 'filtro_fechas.html' %}
+      <div class="lista">
+        {% for pedido in pedidos %}
+          <article class="tarjeta comanda">
+            {% include 'pedido_detalle.html' %}
+            <div class="subencabezado pie-comanda"><strong>S/ {{ pedido.total|floatformat:2 }}</strong>
+              {% if pedido.estado == 'listo' %}
+                <form method="post" action="{% url 'estado' pedido.pk 'entregado' %}">{% csrf_token %}<button>Marcar entregado</button></form>
+              {% endif %}
+            </div>
+            {% if pedido.estado == 'enviado' %}
+              <details>
+                <summary>Anular pedido</summary>
+                <form method="post" class="campos" action="{% url 'estado' pedido.pk 'anulado' %}">
+                  {% csrf_token %}
+                  <label for="motivo-{{ pedido.pk }}">Motivo</label>
+                  <input id="motivo-{{ pedido.pk }}" name="motivo" required maxlength="240">
+                  <button class="secundario">Confirmar anulación</button>
+                </form>
+              </details>
+            {% endif %}
+            <details><summary>Registro de estados</summary>
+              <ul>{% for cambio in pedido.cambios.all %}
+                <li>{{ cambio.get_estado_display }} · {{ cambio.usuario.username }} · {{ cambio.fecha|date:"d/m H:i" }}{% if cambio.motivo %} · {{ cambio.motivo }}{% endif %}</li>
+              {% endfor %}</ul>
+            </details>
+          </article>
+        {% empty %}<p class="vacio">No hay pedidos para las fechas seleccionadas.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

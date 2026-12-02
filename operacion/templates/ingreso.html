@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Acceso del personal · Tacorriendo{% endblock %}
+{% block cuerpo %}
+  <section class="tarjeta login">
+    <h1>Acceso del personal</h1>
+    <form method="post" class="campos">
+      {% csrf_token %}
+      {{ form.as_p }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button>Iniciar sesión</button>
+    </form>
+  </section>
+{% endblock %}
