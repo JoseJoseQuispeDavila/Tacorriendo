@@ -4,3 +4,7 @@ __pycache__/
 *.sqlite3
 .credenciales-demo.txt
 staticfiles/
+
+.coverage
+coverage.xml
+.scannerwork/

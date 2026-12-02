@@ -1,0 +1,36 @@
+name: Pruebas y SonarQube
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt coverage
+      - name: Ejecutar pruebas y generar cobertura
+        env:
+          TACO_TEST_DB: ${{ runner.temp }}/tacorriendo-test.sqlite3
+        run: |
+          python -m coverage run manage.py test --noinput
+          python -m coverage xml -o coverage.xml
+      - uses: SonarSource/sonarqube-auth-action@v1
+        id: sonar_auth
+      - name: Analizar e importar cobertura
+        uses: SonarSource/sonarqube-scan-action@v8
+        with:
+          args: >
+            -Dsonar.organization=${{ steps.sonar_auth.outputs.organization }}
+            -Dsonar.projectKey=${{ steps.sonar_auth.outputs.project-key }}
